@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Caída de Tensión</title>
+    
+    <!-- Manifest para instalación como app -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Ca%C3%ADda%20Tensi%C3%B3n%22%2C%22short_name%22%3A%22Ca%C3%ADda%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f2f2f7%22%2C%22theme_color%22%3A%22%23007aff%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%253Cpolygon%20points%3D%2750%2C5%2095%2C50%2050%2C95%205%2C50%27%20fill%3D%27%23FFD700%27%20stroke%3D%27%23000%27%20stroke-width%3D%272%27%2F%3E%253Ctext%20x%3D%2750%27%20y%3D%2770%27%20font-size%3D%2750%27%20text-anchor%3D%27middle%27%20fill%3D%27%23000%27%3E%E2%9A%A1%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22100x100%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    
+    <!-- Icono para iOS (se usa también en splash) -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,5 95,50 50,95 5,50' fill='%23FFD700' stroke='%23000' stroke-width='2'/%3E%3Ctext x='50' y='70' font-size='50' text-anchor='middle' fill='%23000'%3E⚡%3C/text%3E%3C/svg%3E">
+    
+    <style>
+        :root {
+            --bg: #f2f2f7;
+            --card-bg: #ffffff;
+            --text: #000000;
+            --secondary-text: #6e6e7a;
+            --separator: #c6c6c8;
+            --blue: #007aff;
+            --green: #34c759;
+            --red: #ff3b30;
+            --input-bg: #f9f9f9;
+            --toggle-bg: #e9e9ef;
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px 16px;
+            max-width: 500px;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        .section-header {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            padding: 12px 16px 6px;
+        }
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--separator);
+            min-height: 44px;
+        }
+        .row:last-child {
+            border-bottom: none;
+        }
+        .row label {
+            font-size: 1rem;
+            flex: 1;
+        }
+        .row input[type="number"] {
+            width: 80px;
+            text-align: right;
+            font-size: 1rem;
+            border: none;
+            background: transparent;
+            padding: 4px 0;
+            -moz-appearance: textfield;
+        }
+        .row input[type="number"]::-webkit-inner-spin-button,
+        .row input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 51px;
+            height: 31px;
+            flex-shrink: 0;
+        }
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: .2s;
+            border-radius: 31px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 27px;
+            width: 27px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .2s;
+            border-radius: 50%;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider {
+            background-color: var(--green);
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+        select {
+            font-size: 1rem;
+            border: none;
+            background: transparent;
+            padding: 4px 0;
+            text-align: right;
+            appearance: none;
+            width: 90px;
+        }
+        .result {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .result .volts {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--blue);
+            display: block;
+        }
+        .result .percent {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .green { color: var(--green) !important; }
+        .red { color: var(--red) !important; }
+        .unit {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--secondary-text);
+        }
+    </style>
+</head>
+<body>
+    <h1>Caída de Tensión</h1>
+    
+    <!-- Sección Parámetros del Sistema -->
+    <div class="section">
+        <div class="section-header">Parámetros del Sistema</div>
+        <div class="row">
+            <label for="trifasico">Sistema Trifásico</label>
+            <label class="toggle">
+                <input type="checkbox" id="trifasico">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="row">
+            <label for="tension">Tensión (V)</label>
+            <input type="number" id="tension" value="230" step="1" min="1" inputmode="decimal">
+        </div>
+        <div class="row">
+            <label for="aluminio">Conductor de Aluminio</label>
+            <label class="toggle">
+                <input type="checkbox" id="aluminio">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+    
+    <!-- Sección Datos de la Instalación -->
+    <div class="section">
+        <div class="section-header">Datos de la Instalación</div>
+        <div class="row">
+            <label for="potencia">Potencia (kW)</label>
+            <input type="number" id="potencia" value="5" step="0.1" min="0" inputmode="decimal">
+        </div>
+        <div class="row">
+            <label for="longitud">Longitud (m)</label>
+            <input type="number" id="longitud" value="25" step="0.1" min="0" inputmode="decimal">
+        </div>
+        <div class="row">
+            <label for="seccion">Sección (mm²)</label>
+            <select id="seccion">
+                <option value="1.5">1.5</option>
+                <option value="2.5">2.5</option>
+                <option value="4">4.0</option>
+                <option value="6" selected>6.0</option>
+                <option value="10">10.0</option>
+                <option value="16">16.0</option>
+                <option value="25">25.0</option>
+                <option value="35">35.0</option>
+                <option value="50">50.0</option>
+                <option value="70">70.0</option>
+                <option value="95">95.0</option>
+                <option value="120">120.0</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Resultados -->
+    <div class="section">
+        <div class="section-header">Resultados</div>
+        <div class="result">
+            <span>Caída de Tensión</span>
+            <span class="volts" id="caida-voltios">0.00 V</span>
+            <span class="percent green" id="porcentaje">0.00 %</span>
+        </div>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const trifasicoCheck = document.getElementById('trifasico');
+        const tensionInput = document.getElementById('tension');
+        const aluminioCheck = document.getElementById('aluminio');
+        const potenciaInput = document.getElementById('potencia');
+        const longitudInput = document.getElementById('longitud');
+        const seccionSelect = document.getElementById('seccion');
+        const caidaVoltiosSpan = document.getElementById('caida-voltios');
+        const porcentajeSpan = document.getElementById('porcentaje');
+
+        // Valores por defecto
+        trifasicoCheck.checked = false;
+        aluminioCheck.checked = false;
+
+        function calcular() {
+            const trifasico = trifasicoCheck.checked;
+            const tension = parseFloat(tensionInput.value) || 0;
+            const aluminio = aluminioCheck.checked;
+            const potencia = parseFloat(potenciaInput.value) || 0;
+            const longitud = parseFloat(longitudInput.value) || 0;
+            const seccion = parseFloat(seccionSelect.value) || 6;
+            
+            const conductividad = aluminio ? 35.0 : 56.0;
+            
+            let caidaVoltios = 0;
+            if (tension > 0 && potencia > 0 && longitud > 0 && seccion > 0) {
+                const potenciaW = potencia * 1000;
+                if (trifasico) {
+                    caidaVoltios = (potenciaW * longitud) / (conductividad * seccion * tension);
+                } else {
+                    caidaVoltios = (2 * potenciaW * longitud) / (conductividad * seccion * tension);
+                }
+            }
+            
+            const porcentaje = tension > 0 ? (caidaVoltios / tension) * 100 : 0;
+            
+            caidaVoltiosSpan.textContent = caidaVoltios.toFixed(2) + ' V';
+            porcentajeSpan.textContent = porcentaje.toFixed(2) + ' %';
+            
+            // Color según porcentaje
+            if (porcentaje > 5.0) {
+                porcentajeSpan.className = 'percent red';
+            } else {
+                porcentajeSpan.className = 'percent green';
+            }
+        }
+
+        // Eventos
+        trifasicoCheck.addEventListener('change', () => {
+            // Cambiar tensión automáticamente
+            tensionInput.value = trifasicoCheck.checked ? '400' : '230';
+            calcular();
+        });
+        tensionInput.addEventListener('input', calcular);
+        aluminioCheck.addEventListener('change', calcular);
+        potenciaInput.addEventListener('input', calcular);
+        longitudInput.addEventListener('input', calcular);
+        seccionSelect.addEventListener('change', calcular);
+
+        // Cálculo inicial
+        calcular();
+
+        // Registrar Service Worker para funcionamiento offline
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register(
+                    URL.createObjectURL(
+                        new Blob([`
+                            const CACHE = 'caida-tension-v1';
+                            self.addEventListener('install', e => {
+                                e.waitUntil(
+                                    caches.open(CACHE).then(cache => cache.addAll(['./']))
+                                );
+                            });
+                            self.addEventListener('fetch', e => {
+                                e.respondWith(
+                                    caches.match(e.request).then(r => r || fetch(e.request))
+                                );
+                            });
+                        `], {type: 'application/javascript'})
+                    )
+                );
+            });
+        }
+    </script>
+</body>
+</html>
